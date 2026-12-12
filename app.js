@@ -1,4 +1,4 @@
-const BASE_TYPES=['Styrke','Spinning'];
+const BASE_TYPES=['Styrke','Spinning','Bading'];
 const DEFAULT_PLACES=['Hjemme','Gruppetime treningssenter'];
 const htmlSafe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(localStorage.getItem('aktivlogg-typer')===null)localStorage.setItem('aktivlogg-typer','[]');
@@ -14,7 +14,8 @@ const exampleEntries=()=>[
 if(entries===null){entries=exampleEntries();localStorage.setItem('aktivlogg',JSON.stringify(entries));}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const save=()=>localStorage.setItem('aktivlogg',JSON.stringify(entries));
-const isBath=e=>e.activity==='Bading';
+const bathName=()=>JSON.parse(localStorage.getItem('aktivlogg-badenavn')||'"Bading"')||'Bading';
+const isBath=e=>e.activity===bathName();
 function fmtDate(v){const d=new Date(v),date=new Intl.DateTimeFormat('nb-NO',{day:'numeric',month:'short',year:'numeric'}).format(d),time=new Intl.DateTimeFormat('nb-NO',{hour:'2-digit',minute:'2-digit'}).format(d);return `${date} kl. ${time}`}
 function card(e){return `<div class="entry-card"><div class="entry-main"><i class="dot"></i><div><strong>${htmlSafe(e.activity)}</strong><small>${fmtDate(e.date)}${e.place?' · '+htmlSafe(e.place):''}</small><div class="card-details">${e.duration?`Varighet: ${e.duration} min · `:''}${isBath(e)?`Luft: ${e.air!==''?e.air+'°':'–'} · Vann: ${e.water!==''?e.water+'°':'–'}`:''}</div>${e.note?`<div class="entry-meta">Merknad: ${htmlSafe(e.note)}</div>`:''}</div></div><div class="entry-actions"><button class="text-btn edit" data-id="${htmlSafe(e.id)}">Rediger</button><button class="text-btn delete" data-id="${htmlSafe(e.id)}">Slett</button></div></div>`}
 function renderGroupedLog(items){const groups={};[...items].sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(e=>{const year=new Date(e.date).getFullYear();(groups[year]??=[]).push(e)});return Object.keys(groups).sort((a,b)=>Number(b)-Number(a)).map(year=>`<section class="log-year-group"><h3>Registrering ${year}</h3>${groups[year].map(e=>card(e)).join('')}</section>`).join('')||'<div class="info-card"><p class="muted">Loggen er tom.</p></div>'}
