@@ -9,3 +9,5 @@
 .settings-table th:first-child,.settings-table td:first-child{width:0;padding-left:0;padding-right:0;font-size:0}
 
 .backup-card .secondary{display:block;width:100%;box-sizing:border-box;text-align:center;white-space:normal;line-height:1.35;margin:8px 0 0;}
+
+#entryForm .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} #entryForm .grid2>label,#entryForm .grid2 input{min-width:0;width:100%;max-width:100%;} #entryForm .date-duration{grid-template-columns:minmax(0,1fr)} #entryForm input[type=datetime-local]{display:block;min-width:0;width:100%;max-width:100%;}

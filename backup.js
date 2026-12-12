@@ -9,7 +9,22 @@
  exportBtn.onclick=async()=>{try{const data=Object.fromEntries(keys.map(k=>[k,JSON.parse(localStorage.getItem(k)||'null')]));const filename='aktivitetslogg-sikkerhetskopi-'+new Date().toISOString().slice(0,10)+'.json';const file=new File([JSON.stringify({format:'aktivitetslogg',version:1,data},null,2)],filename,{type:'application/json'});let shared=false;if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});shared=true;}catch(err){if(err.name==='AbortError')return;}}if(!shared){const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}localStorage.setItem(stamp,String(Date.now()));refresh();}catch(err){alert('Kunne ikke eksportere sikkerhetskopien. Prøv igjen eller bruk CSV.');}};
  exportBtn.closest('.settings-card').classList.add('backup-card');
 
- const validText=v=>typeof v==='string'&&!/[<>"&]/.test(v);
- const validEntry=e=>e&&['id','activity','date'].every(k=>validText(e[k])&&e[k].length)&&Number.isFinite(Date.parse(e.date))&&['place','note'].every(k=>e[k]==null||validText(e[k]))&&['duration','air','water'].every(k=>e[k]==null||e[k]===''||((typeof e[k]==='number'||typeof e[k]==='string')&&Number.isFinite(Number(e[k]))));
- document.querySelector('#importInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=JSON.parse(await f.text());const legacy=Array.isArray(b);const d=legacy?{'aktivlogg':b}:b.data;if(!legacy&&(b.format!=='aktivitetslogg'||b.version!==1))throw Error();if(!d||!Array.isArray(d.aktivlogg)||!d.aktivlogg.every(validEntry))throw Error();for(const k of keys.slice(1,4)){if(d[k]!=null&&(!Array.isArray(d[k])||!d[k].every(validText)))throw Error();}const o=d[keys[4]];if(o!=null&&(!['week','month','half','year'].includes(o.period)||!(/^(all|\d{4})$/.test(String(o.year)))))throw Error();if(!confirm('Gjenopprette '+d.aktivlogg.length+' registreringer? Dagens logg erstattes. Ta sikkerhetskopi først.'))return;const previous=keys.map(k=>localStorage.getItem(k));try{for(const k of keys){if(legacy&&k!=='aktivlogg')continue;if(d[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(d[k]));}}catch(err){keys.forEach((k,i)=>previous[i]===null?localStorage.removeItem(k):localStorage.setItem(k,previous[i]));throw err;}location.reload();}catch{alert('Kunne ikke gjenopprette filen. Kontroller at den er en gyldig sikkerhetskopi. Enkelte spesialtegn i tekst støttes ikke ved import.');}finally{e.target.value='';}};
+ const validText=v=>typeof v==='string';
+ const readFile=f=>typeof f.text==='function'?f.text():new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsText(f);});
+ function normalizeBackup(b){
+  const legacy=Array.isArray(b);const d=legacy?{'aktivlogg':b}:b?.data;
+  if(!legacy&&(b?.format!=='aktivitetslogg'||b.version!==1))throw Error('Ukjent filformat. Velg en JSON-sikkerhetskopi.');
+  if(!d||!Array.isArray(d.aktivlogg))throw Error('Filen mangler aktivitetsloggen.');
+  const ids=new Set();
+  d.aktivlogg=d.aktivlogg.map((e,i)=>{
+   if(!e||!validText(e.activity)||!e.activity.trim()||!validText(e.date)||!Number.isFinite(Date.parse(e.date)))throw Error('Ugyldig aktivitet eller dato i registrering '+(i+1)+'.');
+   const id=String(e.id||crypto.randomUUID());if(ids.has(id))throw Error('Duplikat-ID i registrering '+(i+1)+'.');ids.add(id);
+   const num=k=>{const v=String(e[k]??'').trim().replace(/\u2212/g,'-').replace(',','.');if(v&&!Number.isFinite(Number(v)))throw Error('Ugyldig '+k+' i registrering '+(i+1)+'.');return v;};
+   return {id,activity:e.activity,date:e.date,place:String(e.place??''),note:String(e.note??''),duration:Number(num('duration'))||0,air:num('air'),water:num('water')};
+  });
+  for(const k of keys.slice(1,4)){if(d[k]!=null&&(!Array.isArray(d[k])||!d[k].every(validText)))throw Error('Ugyldig liste: '+k);}
+  const o=d[keys[4]];if(o!=null){if(typeof o!=='object'||Array.isArray(o))throw Error('Ugyldige oversiktsinnstillinger.');d[keys[4]]={year:/^(all|\d{4})$/.test(String(o.year))?String(o.year):'all',period:['week','month','half','year'].includes(o.period)?o.period:'week'};}
+  return {d,legacy};
+ }
+ document.querySelector('#importInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const {d,legacy}=normalizeBackup(JSON.parse((await readFile(f)).replace(/^\uFEFF/,'')));if(!confirm('Gjenopprette '+d.aktivlogg.length+' registreringer? Dagens logg erstattes. Ta sikkerhetskopi først.'))return;const previous=keys.map(k=>localStorage.getItem(k));try{for(const k of keys){if(legacy&&k!=='aktivlogg')continue;if(d[k]==null){if(k==='aktivlogg-aktivitetstyper'||k==='aktivlogg-steder'||k==='aktivlogg-typer')continue;localStorage.removeItem(k);}else localStorage.setItem(k,JSON.stringify(d[k]));}}catch(err){keys.forEach((k,i)=>previous[i]===null?localStorage.removeItem(k):localStorage.setItem(k,previous[i]));throw err;}location.reload();}catch(err){alert('Kunne ikke gjenopprette: '+(err.message||'Ukjent feil'));}finally{e.target.value='';}};
 })();
