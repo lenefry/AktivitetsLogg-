@@ -7,3 +7,5 @@
 .log-year-group{margin:18px 0 24px}.log-year-group h3{margin:0 0 8px;color:var(--ink);font-size:16px}.log-year-group .entry-card{margin-bottom:10px}
 .settings-table th:nth-child(2),.settings-table td:nth-child(2){text-align:left}
 .settings-table th:first-child,.settings-table td:first-child{width:0;padding-left:0;padding-right:0;font-size:0}
+
+.backup-card .secondary{display:block;width:100%;box-sizing:border-box;text-align:center;white-space:normal;line-height:1.35;margin:8px 0 0;}

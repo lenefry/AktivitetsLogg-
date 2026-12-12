@@ -144,7 +144,7 @@ renderPlacesTable=function(){
 };
 let filterSort={key:'date',dir:-1};
 function filterEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function filterNumber(value){const n=Number(value);return value!==''&&value!=null&&Number.isFinite(n)?n:null}
+function filterNumber(value){const n=Number(String(value).trim().replace(/\u2212/g,'-').replace(',','.'));return value!==''&&value!=null&&Number.isFinite(n)?n:null}
 function renderFilterOptions(){
   const activity=document.querySelector('#filterActivity'),place=document.querySelector('#filterPlace');
   if(!activity||!place)return;
