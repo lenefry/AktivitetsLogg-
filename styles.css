@@ -11,3 +11,25 @@
 .backup-card .secondary{display:block;width:100%;box-sizing:border-box;text-align:center;white-space:normal;line-height:1.35;margin:8px 0 0;}
 
 #entryForm .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} #entryForm .grid2>label,#entryForm .grid2 input{min-width:0;width:100%;max-width:100%;} #entryForm .date-duration{grid-template-columns:minmax(0,1fr)} #entryForm input[type=datetime-local]{display:block;min-width:0;width:100%;max-width:100%;}
+
+/* Safari native date controls must not expand grid tracks. */
+#entryForm label,.filter-grid label{min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}
+.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:430px){.filter-grid{grid-template-columns:minmax(0,1fr)}}
+#entryForm input,#entryForm select,.filter-grid input,.filter-grid select{box-sizing:border-box;min-width:0;width:100%;max-width:100%}
+input[type=date],input[type=datetime-local]{appearance:none;-webkit-appearance:none;display:block;min-width:0;max-width:100%;width:100%;min-height:44px;overflow:hidden}
+input::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
+.backup-file{position:absolute;width:1px;height:1px;opacity:0;padding:0;pointer-events:none}
+
+/* Constrain native iOS date widgets to the exact form content width. */
+#entryDialog{max-width:calc(100vw - 24px);overflow-x:hidden}
+#entryForm{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+#entryForm .date-duration,#entryForm .date-duration>label,.filter-grid>label{width:100%;min-width:0;max-width:100%;overflow:hidden}
+#entryForm #date,.filter-grid #filterFrom,.filter-grid #filterTo{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;inline-size:100%!important;min-inline-size:0!important;max-inline-size:100%!important;padding:12px;display:block;overflow:hidden;contain:inline-size}
+input[type=datetime-local]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{width:100%;max-width:100%;min-width:0;text-align:left;overflow:hidden}
+
+/* Fixed outer geometry; native WebKit control cannot enlarge the field. */
+.date-field{position:relative;display:block;width:100%;min-width:0;max-width:100%;height:46px;border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden;box-sizing:border-box;}
+#entryForm .date-field #date,.filter-grid .date-field #filterFrom,.filter-grid .date-field #filterTo{position:absolute;inset:0;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:100%;min-height:0;border:0;border-radius:0;background:transparent;margin:0;padding:0 12px;contain:none; font-size:16px;}
+.date-field:focus-within{outline:2px solid #77a997;outline-offset:1px;}
+.date-field input::-webkit-datetime-edit{min-width:0;max-width:100%;padding:0;}

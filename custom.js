@@ -292,3 +292,18 @@ function trainingTimeTooltipText(hit){return `${hit.label===String(hit.y)?hit.la
 function addTrainingTimeNativeHover(){const c=document.querySelector('#trainingTimeOverviewChart'),zones=[...document.querySelectorAll('.training-time-hover-layer span')];if(!c)return;(c._trainingTimeHit||[]).forEach((hit,i)=>{const zone=zones[i];if(!zone)return;const label=trainingTimeTooltipText(hit);zone.removeAttribute('title');zone.setAttribute('aria-label',label);zone.addEventListener('pointerenter',e=>showChartTip(label,e.clientX,e.clientY));zone.addEventListener('pointermove',e=>showChartTip(label,e.clientX,e.clientY))})}document.addEventListener('DOMContentLoaded',()=>setTimeout(addTrainingTimeNativeHover,4800));document.addEventListener('change',e=>{if(e.target.id==='periodSelect'||e.target.id==='overviewYear')setTimeout(addTrainingTimeNativeHover,900)});
 function preventTrainingTimeHoverHide(){document.querySelectorAll('.training-time-hover-layer span').forEach(zone=>{if(zone.dataset.bubbleGuard)return;zone.dataset.bubbleGuard='1';zone.addEventListener('mousemove',e=>e.stopPropagation());zone.addEventListener('pointermove',e=>e.stopPropagation())})}document.addEventListener('DOMContentLoaded',()=>setTimeout(preventTrainingTimeHoverHide,5000));document.addEventListener('change',e=>{if(e.target.id==='periodSelect'||e.target.id==='overviewYear')setTimeout(preventTrainingTimeHoverHide,1100)});
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-tab="logg"]'))return;setTimeout(()=>{const list=document.querySelector('#logList'),title=document.querySelector('#view-logg h2');if(list)list.innerHTML=renderGroupedLog(entries);if(title)title.textContent='Alle registreringer'},0)},true);
+
+// Keep the catalog consistent with the user's actual log, including restored entries.
+function reconcileLogCatalogs(){
+  const unique = values => [...new Set(values.filter(v => typeof v === 'string' && v.trim()))];
+  const nextTypes = unique([...activityCatalog, ...customTypes, ...entries.map(e=>e.activity)]);
+  const nextPlaces = unique([...savedPlaces, ...entries.map(e=>e.place)]);
+  const nextCustom = unique([...customTypes, ...nextTypes.filter(t=>!BASE_TYPES.includes(t))]);
+  for(const [key,value] of [['aktivlogg-aktivitetstyper',nextTypes],['aktivlogg-steder',nextPlaces],['aktivlogg-typer',nextCustom]]){
+    const serialized=JSON.stringify(value);if(localStorage.getItem(key)!==serialized)localStorage.setItem(key,serialized);
+  }
+  activityCatalog=nextTypes;savedPlaces=nextPlaces;customTypes=nextCustom;TYPES=[...nextTypes];
+}
+const renderCatalogBeforeReconcile=renderCustomTypes;
+renderCustomTypes=function(){reconcileLogCatalogs();refreshActivityOptions();return renderCatalogBeforeReconcile();};
+renderCustomTypes();

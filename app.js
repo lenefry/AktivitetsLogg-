@@ -1,17 +1,17 @@
 const BASE_TYPES=['Styrke','Spinning'];
 const DEFAULT_PLACES=['Hjemme','Gruppetime treningssenter'];
 const htmlSafe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-if(!localStorage.getItem('aktivlogg-katalog-v22')){localStorage.setItem('aktivlogg-typer','[]');localStorage.setItem('aktivlogg-aktivitetstyper',JSON.stringify(BASE_TYPES));localStorage.setItem('aktivlogg-steder',JSON.stringify(DEFAULT_PLACES));localStorage.setItem('aktivlogg-katalog-v22','1');}
+if(localStorage.getItem('aktivlogg-typer')===null)localStorage.setItem('aktivlogg-typer','[]');
+if(localStorage.getItem('aktivlogg-aktivitetstyper')===null)localStorage.setItem('aktivlogg-aktivitetstyper',JSON.stringify(BASE_TYPES));
+if(localStorage.getItem('aktivlogg-steder')===null)localStorage.setItem('aktivlogg-steder',JSON.stringify(DEFAULT_PLACES));
 let customTypes=JSON.parse(localStorage.getItem('aktivlogg-typer')||'[]');
 let TYPES=[...BASE_TYPES,...customTypes];
 let entries=JSON.parse(localStorage.getItem('aktivlogg')||'null');
-if(entries===null){
-  entries=[
-    {id:'demo-styrke-20261201',activity:'Styrke',date:'2026-12-01T07:30:00',place:'Hjemme',duration:0,air:'',water:'',note:'Eksempelregistrering'},
-    {id:'demo-spinning-20261203',activity:'Spinning',date:'2026-12-03T18:00:00',place:'Gruppetime treningssenter',duration:0,air:'',water:'',note:'Eksempelregistrering'}
+const exampleEntries=()=>[
+    {id:'demo-styrke-20261201',activity:'Styrke',date:'2026-12-01T07:30:00',place:'Hjemme',duration:60,air:'',water:'',note:'Eksempelregistrering'},
+    {id:'demo-spinning-20261203',activity:'Spinning',date:'2026-12-03T18:00:00',place:'Gruppetime treningssenter',duration:75,air:'',water:'',note:'Eksempelregistrering'}
   ];
-  localStorage.setItem('aktivlogg',JSON.stringify(entries));
-}
+if(entries===null){entries=exampleEntries();localStorage.setItem('aktivlogg',JSON.stringify(entries));}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const save=()=>localStorage.setItem('aktivlogg',JSON.stringify(entries));
 const isBath=e=>e.activity==='Bading';
